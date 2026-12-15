@@ -30,7 +30,7 @@ class test_TransactionReportingUnitTest(apitestbase.ApiTestBase):
     def testchargeCreditCard(self):
         creditCard = apicontractsv1.creditCardType()
         creditCard.cardNumber = "4111111111111111"
-        creditCard.expirationDate = "2020-12"
+        creditCard.expirationDate = "%d-12" % (datetime.date.today().year + 2)  # card must not be expired
         payment = apicontractsv1.paymentType()
         payment.creditCard = creditCard
         transactionrequest = apicontractsv1.transactionRequestType()
@@ -46,7 +46,7 @@ class test_TransactionReportingUnitTest(apitestbase.ApiTestBase):
         response = createtransactioncontroller.getresponse()
         if hasattr(response, 'messages') == True:
             if hasattr(response.messages, 'resultCode') == True:
-                self.assertEquals('Ok', response.messages.resultCode)
+                self.assertOk(response)
         if hasattr(response, 'transactionResponse') == True:
             if hasattr(response.transactionResponse, 'transId') == True:
                 createdTransactionId = response.transactionResponse.transId
@@ -62,7 +62,7 @@ class test_TransactionReportingUnitTest(apitestbase.ApiTestBase):
         response =  gettransactiondetailscontroller.getresponse()
         if hasattr(response, 'messages') == True:
             if hasattr(response.messages, 'resultCode') == True:
-                self.assertEquals('Ok', response.messages.resultCode)   
+                self.assertOk(response)   
      
 class test_RecurringBillingTest(apitestbase.ApiTestBase):
     def testCreateSubscription(self):
@@ -75,7 +75,7 @@ class test_RecurringBillingTest(apitestbase.ApiTestBase):
         response = arbcreatesubscriptioncontroller.getresponse()
         if hasattr(response, 'messages') == True:
             if hasattr(response.messages, 'resultCode') == True:
-                self.assertEquals('Ok', response.messages.resultCode)
+                self.assertOk(response)
         if hasattr(response, 'subscriptionId') == True:
             createdSubscriptionId = response.subscriptionId
         return str(createdSubscriptionId)
@@ -90,7 +90,7 @@ class test_RecurringBillingTest(apitestbase.ApiTestBase):
         response = getSubscriptionController.getresponse()
         if hasattr(response, 'messages') == True:
             if hasattr(response.messages, 'resultCode') == True:
-                self.assertEquals('Ok', response.messages.resultCode)
+                self.assertOk(response)
        
     def testCancelSubscription(self):   
         cancelsubscriptionrequest = apicontractsv1.ARBCancelSubscriptionRequest()
@@ -103,7 +103,7 @@ class test_RecurringBillingTest(apitestbase.ApiTestBase):
         response = cancelsubscriptioncontroller.getresponse()
         if hasattr(response, 'messages') == True:
             if hasattr(response.messages, 'resultCode') == True:
-                self.assertEquals('Ok', response.messages.resultCode)
+                self.assertOk(response)
    
 class test_paymentTransactionUnitTest(apitestbase.ApiTestBase): 
     def testAuthCaptureTransaction(self):  
@@ -123,7 +123,7 @@ class test_paymentTransactionUnitTest(apitestbase.ApiTestBase):
         response = createtransactioncontroller.getresponse()
         if hasattr(response, 'messages') == True:
             if hasattr(response.messages, 'resultCode') == True:
-                self.assertEquals('Ok', response.messages.resultCode)
+                self.assertOk(response)
         if hasattr(response, 'transactionResponse') == True:
             self.assertIsNotNone(response.transactionResponse)
             if hasattr(response.transactionResponse, 'transId') == True:    
@@ -146,7 +146,7 @@ class test_paymentTransactionUnitTest(apitestbase.ApiTestBase):
         response = createtransactioncontroller.getresponse()
         if hasattr(response, 'messages') == True:
             if hasattr(response.messages, 'resultCode') == True:
-                self.assertEquals('Ok', response.messages.resultCode)
+                self.assertOk(response)
         if hasattr(response, 'transactionResponse') == True:
             self.assertIsNotNone(response.transactionResponse)
             if hasattr(response.transactionResponse, 'transId') == True:    
@@ -167,7 +167,7 @@ class test_CustomerProfile(apitestbase.ApiTestBase):
         response = controller.getresponse()
         if hasattr(response, 'messages') == True:
             if hasattr(response.messages, 'resultCode') == True:
-                self.assertEquals('Ok', response.messages.resultCode)
+                self.assertOk(response)
         if hasattr(response, 'customerProfileId') == True: 
             createdCustomerProfileID = response.customerProfileId
         return str(createdCustomerProfileID)
@@ -181,10 +181,10 @@ class test_CustomerProfile(apitestbase.ApiTestBase):
         controller = getCustomerProfileController(getCustomerProfile)
         controller.execute()
         response = controller.getresponse()
-        self.assertEquals('Ok', response.messages.resultCode)
+        self.assertOk(response)
         if hasattr(response, 'messages') == True:
             if hasattr(response.messages, 'resultCode') == True:
-                self.assertEquals('Ok', response.messages.resultCode)
+                self.assertOk(response)
 
     def testCreateAndGetCustomerShippingAddress(self):
         officeAddress = apicontractsv1.customerAddressType();
@@ -206,7 +206,7 @@ class test_CustomerProfile(apitestbase.ApiTestBase):
         response = controller.getresponse()
         if hasattr(response, 'messages') == True:
             if hasattr(response.messages, 'resultCode') == True:
-                self.assertEquals('Ok', response.messages.resultCode) 
+                self.assertOk(response) 
         if hasattr(response, 'customerAddressId') == True: 
             createdShippingAddressId = str(response.customerAddressId)
         #return str(createdShippingAddressId)
@@ -224,7 +224,7 @@ class test_CustomerProfile(apitestbase.ApiTestBase):
         response = getShippingAddressController.getresponse()
         if hasattr(response, 'messages') == True:
             if hasattr(response.messages, 'resultCode') == True:
-                self.assertEquals('Ok', response.messages.resultCode)  
+                self.assertOk(response)  
             
 '''    
 class test_ProductionURL(apitestbase.ApiTestBase):  
@@ -239,7 +239,7 @@ class test_ProductionURL(apitestbase.ApiTestBase):
         apicontrollersbase.APIOperationBase.setenvironment(customEndpoint)
         settledBatchListController.execute() 
         response = settledBatchListController.getresponse() 
-        self.assertEquals('Ok', response.messages.resultCode) 
+        self.assertOk(response) 
     
     def testGetListofSubscriptions(self):    
         sorting = apicontractsv1.ARBGetSubscriptionListSorting()
@@ -259,7 +259,7 @@ class test_ProductionURL(apitestbase.ApiTestBase):
         apicontrollersbase.APIOperationBase.setenvironment(customEndpoint)
         arbgetsubscriptionlistcontroller.execute()
         response = arbgetsubscriptionlistcontroller.getresponse()
-        self.assertEquals('Ok', response.messages.resultCode) 
+        self.assertOk(response) 
 '''        
 if __name__ =='__main__':
     unittest.main()  
