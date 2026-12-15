@@ -8,12 +8,11 @@ import unittest
 import datetime
 from decimal import *
 import random
-import test
 
 try:
     from ConfigParser import SafeConfigParser
 except ImportError:
-    from configparser import SafeConfigParser
+    from configparser import ConfigParser as SafeConfigParser  # SafeConfigParser removed in Python 3.12
     
 from authorizenet import apicontractsv1, apicontrollersbase
 from authorizenet.utility import *
@@ -21,6 +20,13 @@ from authorizenet.utility import *
 from authorizenet import utility
 
 class ApiTestBase(unittest.TestCase):
+
+    def assertOk(self, response):
+        """Assert resultCode == Ok, and show the gateway's code/text when it is not."""
+        result = response.messages.resultCode
+        if result != 'Ok':
+            detail = '; '.join('%s: %s' % (m.code, m['text']) for m in response.messages.message)  # m.text is lxml's own-text, not the <text> child
+            self.fail("gateway returned %s -> %s" % (result, detail))
 
     def setUp(self):
         utility.helper.setpropertyfile('anet_python_sdk_properties.ini')
@@ -39,7 +45,7 @@ class ApiTestBase(unittest.TestCase):
         
         self.ref_id = 'Sample'
         
-        self.dateOne = datetime.date(2020, 8, 30)
+        self.dateOne = datetime.date.today() + datetime.timedelta(days=1)  # start date must not be in the past
 #        self.interval = CTD_ANON()
 #        self.interval.length = 1
 #        self.interval.unit = 'months'
@@ -55,7 +61,7 @@ class ApiTestBase(unittest.TestCase):
         
         self.creditCardOne = apicontractsv1.creditCardType()
         self.creditCardOne.cardNumber = "4111111111111111"
-        self.creditCardOne.expirationDate = "2020-12"
+        self.creditCardOne.expirationDate = "%d-12" % (datetime.date.today().year + 2)  # card must not be expired
         
         self.payment = apicontractsv1.paymentType()
         self.payment.creditCard = self.creditCardOne
